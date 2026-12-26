@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Generator | Arnab Das</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui;background:#080d1c;color:#eef5ff;display:grid;place-items:center;padding:22px}
+main{width:min(720px,100%);background:#111b31;border:1px solid #263b60;border-radius:22px;padding:28px;box-shadow:0 20px 70px #0008}
+.tag{color:#54dcff;font-size:12px;letter-spacing:3px}
+h1{font-size:clamp(28px,7vw,44px);margin:12px 0}
+p{color:#aebed7;line-height:1.6}
+input,textarea,button{font:inherit;border-radius:10px;padding:13px;border:1px solid #34496c}
+input,textarea{width:100%;background:#080f20;color:white;margin:8px 0}
+button{background:#087fce;color:white;cursor:pointer;border:0;margin:6px 4px 6px 0}
+button:hover{background:#13a5e9}
+#output{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f20;padding:16px;border-radius:12px;min-height:65px;margin-top:14px}
+footer{margin-top:24px;font-size:12px;color:#8295b5}
+a{color:#54dcff}
+</style>
+</head>
+<body>
+<main>
+<div class="tag">ARNAB DAS • WEB PROJECT</div>
+<h1>QR Code Generator</h1>
+<p>Generate downloadable QR codes from text and URLs.</p>
+<div id="app"></div>
+<div id="output">Your project is ready. Try the demo below.</div>
+<footer>Built with HTML, CSS & JavaScript • <a href="https://github.com/arnabdas789/qr-code-generator">View source</a></footer>
+</main>
+<script>
+const name = "qr-code-generator";
+const app = document.querySelector("#app");
+const out = document.querySelector("#output");
+function field(ph="Enter something..."){return '<input id="value" placeholder="'+ph+'">'}
+function button(label="Run"){return '<button id="run">'+label+'</button>'}
+function show(v){out.textContent=v}
+const views = {
+"ai-chatbot": field("Ask the demo bot...")+button("Send"),
+"code-editor-pro": '<textarea id="value" rows="7"><h1>Hello World</h1><p>Edit this HTML</p></textarea>'+button("Preview"),
+"qr-code-generator": field("Enter text or URL")+button("Generate QR"),
+"music-player": '<input id="file" type="file" accept="audio/*"><audio id="audio" controls></audio>',
+"image-editor": '<input id="file" type="file" accept="image/*"><img id="preview" style="max-width:100%;display:block;margin-top:12px">',
+"file-converter": '<textarea id="value" rows="5" placeholder="Paste text or JSON"></textarea>'+button("Format JSON"),
+"password-manager": field("Password length (8-64)")+button("Generate password"),
+"expense-dashboard": field("Enter amount")+button("Add expense"),
+"ai-resume-builder": field("Your full name")+ '<textarea id="extra" placeholder="Skills and experience"></textarea>'+button("Build resume"),
+"ecommerce-website": '<p>Demo product • 9.99</p>'+button("Add to cart"),
+"chat-application": field("Write a message...")+button("Send message"),
+"weather-pro-2": field("Enter city name")+button("Search city"),
+"calculator-pro": field("Example: 25*(8+2)")+button("Calculate"),
+"drawing-app": '<canvas id="canvas" width="600" height="300" style="width:100%;background:white;border-radius:10px;touch-action:none"></canvas>'+button("Clear")+button("Download"),
+"developer-portfolio": field("Your role or tagline")+button("Preview tagline")
+};
+app.innerHTML = views[name];
+const val=()=>document.querySelector("#value")?.value || "";
+document.querySelector("#run")?.addEventListener("click",()=>{
+ const v=val();
+ try{
+ if(name==="ai-chatbot") show("Demo assistant: You said: "+v+"\nThis is an offline chatbot interface starter.");
+ else if(name==="code-editor-pro") show("HTML preview source:\n"+v);
+ else if(name==="qr-code-generator"){
+  const img=document.createElement("img");img.alt="Generated QR code";img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(v);out.replaceChildren(img);
+ }
+ else if(name==="file-converter") show(JSON.stringify(JSON.parse(v),null,2));
+ else if(name==="password-manager"){
+  const n=Math.max(8,Math.min(64,Number(v)||16));const chars="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%";let p="";for(let i=0;i<n;i++)p+=chars[Math.floor(Math.random()*chars.length)];show("Generated password: "+p);
+ }
+ else if(name==="expense-dashboard") show("Expense recorded in this demo: "+v);
+ else if(name==="ai-resume-builder") show("RESUME\n"+v+"\n"+(document.querySelector("#extra")?.value||""));
+ else if(name==="ecommerce-website") show("Cart updated! Demo item added. No payment is processed.");
+ else if(name==="chat-application") show("You: "+v+"\nDemo message displayed locally.");
+ else if(name==="weather-pro-2") show("Weather search demo for: "+v+"\nConnect a weather API to display live conditions.");
+ else if(name==="calculator-pro"){if(!/^[0-9+*/().% -]+$/.test(v))throw Error("Only basic arithmetic characters are allowed.");show("Result: "+Function('"use strict";return ('+v+')')());}
+ else if(name==="developer-portfolio") show("Hello! I'm Arnab Das — "+v);
+ }catch(e){show("Error: "+e.message)}
+});
+if(name==="music-player")document.querySelector("#file").onchange=e=>{const a=document.querySelector("#audio");a.src=URL.createObjectURL(e.target.files[0]);a.play()};
+if(name==="image-editor")document.querySelector("#file").onchange=e=>{document.querySelector("#preview").src=URL.createObjectURL(e.target.files[0])};
+if(name==="drawing-app"){
+ const c=document.querySelector("#canvas"),ctx=c.getContext("2d");let draw=false;
+ c.onpointerdown=e=>{draw=true;ctx.beginPath();ctx.moveTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight)};
+ c.onpointerup=()=>draw=false;c.onpointermove=e=>{if(!draw)return;ctx.lineWidth=3;ctx.lineCap="round";ctx.lineTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight);ctx.stroke()};
+ document.querySelector("#run").onclick=()=>ctx.clearRect(0,0,c.width,c.height);
+ document.querySelectorAll("button")[1].onclick=()=>{const a=document.createElement("a");a.download="drawing.png";a.href=c.toDataURL();a.click()};
+}
+</script>
+</body>
+</html>
