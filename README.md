@@ -1,11 +1,7 @@
-# QR Code Generator
+# qr-code-generator
 
-Generate downloadable QR codes from text and URLs.
+🚀 **Live Demo:** https://arnabdas789.github.io/qr-code-generator/
 
-**Developer:** Arnab Das
+![Screenshot](https://image.thum.io/get/width/800/https://arnabdas789.github.io/qr-code-generator/)
 
-## Run locally
-Open `index.html` in your browser.
-
-## Live Demo
-https://arnabdas789.github.io/qr-code-generator/
+qr-code-generator built with HTML, CSS and JavaScript by Arnab Das.
